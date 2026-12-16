@@ -124,6 +124,10 @@ TerminalPane* SplitContainer::split_pane(TerminalPane* target, GtkOrientation or
     GtkWidget* parent = gtk_widget_get_parent(target_w);
     if (!parent) return nullptr;
 
+    if (GtkRoot* root = gtk_widget_get_root(container_)) {
+        gtk_root_set_focus(root, nullptr);
+    }
+
     int alloc_w = gtk_widget_get_width(target_w);
     int alloc_h = gtk_widget_get_height(target_w);
 
@@ -197,6 +201,10 @@ void SplitContainer::close_pane(TerminalPane* target) {
 
     if (zoomed_) {
         unzoom();
+    }
+
+    if (GtkRoot* root = gtk_widget_get_root(container_)) {
+        gtk_root_set_focus(root, nullptr);
     }
 
     if (panes_.size() <= 1) {
@@ -399,6 +407,8 @@ void SplitContainer::toggle_zoom(TerminalPane* target) {
         unzoom();
         if (same) return;
     }
+
+    target->focus();
 
     // Hide all sibling subtrees along the path from target to tree_root_
     GtkWidget* cur = target->root_widget();
