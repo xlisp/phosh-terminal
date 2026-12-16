@@ -62,6 +62,7 @@ private:
     void set_theme(const std::string& theme_id);
     void change_font_size(int delta);
     void reset_font_size();
+    void update_font_size_label();
     void show_shortcuts_dialog();
 
     gboolean on_key_pressed(guint keyval, guint keycode, GdkModifierType state);
@@ -93,6 +94,7 @@ private:
 
     GSimpleAction* extra_keys_action_ = nullptr;
     GSimpleAction* theme_action_ = nullptr;
+    GtkButton* font_size_reset_btn_ = nullptr;
 
     std::unordered_map<AdwTabPage*, std::unique_ptr<SplitContainer>> tabs_;
     bool closing_window_ = false;

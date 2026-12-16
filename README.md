@@ -33,7 +33,7 @@
 | 切换标签页 | `Ctrl+PageUp/PageDown`、`Ctrl+Tab`、`Alt+1..9` |
 | 复制 / 粘贴 | `Ctrl+Shift+C` / `Ctrl+Shift+V` |
 | 搜索终端内容 | `Ctrl+Shift+F` |
-| 放大 / 缩小 / 重置字体 | `Ctrl++` / `Ctrl+-` / `Ctrl+0` |
+| 放大 / 缩小 / 重置字体 | `Ctrl++` / `Ctrl+-` / `Ctrl+0`、双指捏合、`Ctrl+滚轮` 或右上角菜单 `[ - ] 11 pt [ + ]` |
 | 切换触控扩展键栏 | `Ctrl+Shift+K` |
 | 面板右键菜单 | 鼠标右键 或 触屏长按 |
 

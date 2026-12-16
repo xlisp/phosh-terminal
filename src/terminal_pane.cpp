@@ -98,10 +98,60 @@ TerminalPane::TerminalPane(const AppConfig& config, Callbacks callbacks)
         left_click, "pressed",
         G_CALLBACK(+[](GtkGestureClick*, int, double, double, gpointer data) {
             auto* self = static_cast<TerminalPane*>(data);
-            self->focus();
+            if (!gtk_widget_has_focus(GTK_WIDGET(self->vte_))) {
+                self->focus();
+            }
         }),
         this);
     gtk_widget_add_controller(GTK_WIDGET(vte_), GTK_EVENT_CONTROLLER(left_click));
+
+    // Ctrl + Mouse Wheel font zoom
+    GtkEventController* scroll_ctrl = gtk_event_controller_scroll_new(
+        GTK_EVENT_CONTROLLER_SCROLL_VERTICAL);
+    gtk_event_controller_set_propagation_phase(scroll_ctrl, GTK_PHASE_CAPTURE);
+    g_signal_connect(
+        scroll_ctrl, "scroll",
+        G_CALLBACK(+[](GtkEventControllerScroll* ctrl, double, double dy, gpointer data) -> gboolean {
+            GdkModifierType state = gtk_event_controller_get_current_event_state(
+                GTK_EVENT_CONTROLLER(ctrl));
+            if ((state & GDK_CONTROL_MASK) == 0) {
+                return GDK_EVENT_PROPAGATE;
+            }
+            auto* self = static_cast<TerminalPane*>(data);
+            if (self->callbacks_.on_font_size_delta && dy != 0.0) {
+                self->callbacks_.on_font_size_delta(dy < 0.0 ? 1 : -1);
+                return GDK_EVENT_STOP;
+            }
+            return GDK_EVENT_PROPAGATE;
+        }),
+        this);
+    gtk_widget_add_controller(GTK_WIDGET(vte_), scroll_ctrl);
+
+    // Two-finger pinch-to-zoom for Phosh touchscreen
+    GtkGesture* zoom_gesture = gtk_gesture_zoom_new();
+    g_signal_connect(
+        zoom_gesture, "begin",
+        G_CALLBACK(+[](GtkGesture*, GdkEventSequence*, gpointer data) {
+            auto* self = static_cast<TerminalPane*>(data);
+            self->pinch_ref_scale_ = 1.0;
+        }),
+        this);
+    g_signal_connect(
+        zoom_gesture, "scale-changed",
+        G_CALLBACK(+[](GtkGestureZoom*, double scale, gpointer data) {
+            auto* self = static_cast<TerminalPane*>(data);
+            if (!self->callbacks_.on_font_size_delta || self->pinch_ref_scale_ <= 0.0) return;
+            double ratio = scale / self->pinch_ref_scale_;
+            if (ratio >= 1.15) {
+                self->callbacks_.on_font_size_delta(1);
+                self->pinch_ref_scale_ = scale;
+            } else if (ratio <= 0.87) {
+                self->callbacks_.on_font_size_delta(-1);
+                self->pinch_ref_scale_ = scale;
+            }
+        }),
+        this);
+    gtk_widget_add_controller(GTK_WIDGET(vte_), GTK_EVENT_CONTROLLER(zoom_gesture));
 
     GtkGesture* right_click = gtk_gesture_click_new();
     gtk_gesture_single_set_button(GTK_GESTURE_SINGLE(right_click), GDK_BUTTON_SECONDARY);
@@ -416,6 +466,12 @@ void TerminalPane::focus() {
 
 void TerminalPane::set_active_visual(bool active, bool multi_pane) {
     if (!root_) return;
+    if (has_visual_state_ && last_active_visual_ == active && last_multi_visual_ == multi_pane) {
+        return;
+    }
+    has_visual_state_ = true;
+    last_active_visual_ = active;
+    last_multi_visual_ = multi_pane;
 
     if (multi_pane) {
         gtk_widget_add_css_class(root_, "in-split");

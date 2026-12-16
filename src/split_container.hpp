@@ -24,6 +24,7 @@ public:
     struct Callbacks {
         std::function<void(SplitContainer*)> on_empty;
         std::function<void(SplitContainer*)> on_state_changed;
+        std::function<void(int)> on_font_size_delta;
     };
 
     SplitContainer(const AppConfig& config,

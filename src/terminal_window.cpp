@@ -207,6 +207,14 @@ void TerminalWindow::build_header_bar() {
     // Primary Menu button
     GMenu* menu = g_menu_new();
 
+    // Inline font size stepper right at the top of the menu
+    GMenu* sec_zoom = g_menu_new();
+    GMenuItem* zoom_item = g_menu_item_new(nullptr, nullptr);
+    g_menu_item_set_attribute(zoom_item, "custom", "s", "font-zoom");
+    g_menu_append_item(sec_zoom, zoom_item);
+    g_object_unref(zoom_item);
+    g_menu_append_section(menu, nullptr, G_MENU_MODEL(sec_zoom));
+
     GMenu* sec_win = g_menu_new();
     g_menu_append(sec_win, "New Tab", "win.new-tab");
     g_menu_append(sec_win, "New Window", "win.new-window");
@@ -223,9 +231,6 @@ void TerminalWindow::build_header_bar() {
     GMenu* sec_tools = g_menu_new();
     g_menu_append(sec_tools, "Find in Terminal", "win.find");
     g_menu_append(sec_tools, "Touch Extra Keys Bar", "win.toggle-extra-keys");
-    g_menu_append(sec_tools, "Font Larger", "win.font-increase");
-    g_menu_append(sec_tools, "Font Smaller", "win.font-decrease");
-    g_menu_append(sec_tools, "Reset Font Size", "win.font-reset");
     g_menu_append_section(menu, nullptr, G_MENU_MODEL(sec_tools));
 
     GMenu* theme_sub = g_menu_new();
@@ -243,8 +248,55 @@ void TerminalWindow::build_header_bar() {
     gtk_menu_button_set_menu_model(GTK_MENU_BUTTON(menu_btn), G_MENU_MODEL(menu));
     gtk_widget_set_tooltip_text(menu_btn, "Main Menu");
     gtk_widget_set_focusable(menu_btn, FALSE);
+
+    // Build the inline [ - ]  11 pt  [ + ] font stepper widget inside the popover
+    GtkWidget* zoom_box = gtk_box_new(GTK_ORIENTATION_HORIZONTAL, 6);
+    gtk_widget_add_css_class(zoom_box, "font-zoom-box");
+    gtk_widget_set_halign(zoom_box, GTK_ALIGN_CENTER);
+
+    GtkWidget* zoom_out_btn = gtk_button_new_from_icon_name("zoom-out-symbolic");
+    gtk_widget_add_css_class(zoom_out_btn, "circular");
+    gtk_widget_set_tooltip_text(zoom_out_btn, "Decrease Font Size (Ctrl+-)");
+    g_signal_connect(
+        zoom_out_btn, "clicked",
+        G_CALLBACK(+[](GtkButton*, gpointer data) {
+            static_cast<TerminalWindow*>(data)->change_font_size(-1);
+        }),
+        this);
+
+    font_size_reset_btn_ = GTK_BUTTON(gtk_button_new_with_label("11 pt"));
+    gtk_widget_add_css_class(GTK_WIDGET(font_size_reset_btn_), "flat");
+    gtk_widget_add_css_class(GTK_WIDGET(font_size_reset_btn_), "font-zoom-value");
+    gtk_widget_set_tooltip_text(GTK_WIDGET(font_size_reset_btn_), "Reset Font Size (Ctrl+0)");
+    g_signal_connect(
+        font_size_reset_btn_, "clicked",
+        G_CALLBACK(+[](GtkButton*, gpointer data) {
+            static_cast<TerminalWindow*>(data)->reset_font_size();
+        }),
+        this);
+
+    GtkWidget* zoom_in_btn = gtk_button_new_from_icon_name("zoom-in-symbolic");
+    gtk_widget_add_css_class(zoom_in_btn, "circular");
+    gtk_widget_set_tooltip_text(zoom_in_btn, "Increase Font Size (Ctrl++)");
+    g_signal_connect(
+        zoom_in_btn, "clicked",
+        G_CALLBACK(+[](GtkButton*, gpointer data) {
+            static_cast<TerminalWindow*>(data)->change_font_size(1);
+        }),
+        this);
+
+    gtk_box_append(GTK_BOX(zoom_box), zoom_out_btn);
+    gtk_box_append(GTK_BOX(zoom_box), GTK_WIDGET(font_size_reset_btn_));
+    gtk_box_append(GTK_BOX(zoom_box), zoom_in_btn);
+    update_font_size_label();
+
+    if (GtkPopover* popover = gtk_menu_button_get_popover(GTK_MENU_BUTTON(menu_btn))) {
+        gtk_popover_menu_add_child(GTK_POPOVER_MENU(popover), zoom_box, "font-zoom");
+    }
+
     adw_header_bar_pack_end(header_bar_, menu_btn);
 
+    g_object_unref(sec_zoom);
     g_object_unref(sec_win);
     g_object_unref(sec_split);
     g_object_unref(sec_tools);
@@ -718,7 +770,12 @@ gboolean TerminalWindow::on_key_pressed(guint keyval, guint /*keycode*/, GdkModi
                 select_tab_relative(-1);
                 return GDK_EVENT_STOP;
             case GDK_KEY_plus:
+            case GDK_KEY_equal:
                 change_font_size(1);
+                return GDK_EVENT_STOP;
+            case GDK_KEY_minus:
+            case GDK_KEY_underscore:
+                change_font_size(-1);
                 return GDK_EVENT_STOP;
             default:
                 break;
@@ -820,6 +877,9 @@ AdwTabPage* TerminalWindow::add_tab(const std::string& working_directory,
         if (AdwTabPage* page = page_for_container(container)) {
             update_page_title(page, container);
         }
+    };
+    cbs.on_font_size_delta = [this](int delta) {
+        change_font_size(delta);
     };
 
     auto split = std::make_unique<SplitContainer>(
@@ -1003,16 +1063,24 @@ void TerminalWindow::set_theme(const std::string& theme_id) {
 void TerminalWindow::change_font_size(int delta) {
     config_.font_size = std::clamp(config_.font_size + delta, 6, 36);
     config_.save();
+    update_font_size_label();
     apply_config_to_all();
 }
 
 void TerminalWindow::reset_font_size() {
     config_.font_size = 11;
     config_.save();
+    update_font_size_label();
     for (auto& [page, split] : tabs_) {
         split->reset_font_scale();
         split->apply_config(config_);
     }
+}
+
+void TerminalWindow::update_font_size_label() {
+    if (!font_size_reset_btn_) return;
+    std::string label = std::to_string(config_.font_size) + " pt";
+    gtk_button_set_label(font_size_reset_btn_, label.c_str());
 }
 
 void TerminalWindow::show_shortcuts_dialog() {

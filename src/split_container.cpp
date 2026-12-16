@@ -61,6 +61,11 @@ TerminalPane* SplitContainer::create_pane(const std::string& working_directory,
     cbs.on_zoom_requested = [this](TerminalPane* pane) {
         toggle_zoom(pane);
     };
+    cbs.on_font_size_delta = [this](int delta) {
+        if (callbacks_.on_font_size_delta) {
+            callbacks_.on_font_size_delta(delta);
+        }
+    };
     cbs.on_exited = [this](TerminalPane* pane) {
         struct DeferCtx {
             SplitContainer* self;

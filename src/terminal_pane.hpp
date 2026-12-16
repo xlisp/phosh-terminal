@@ -22,6 +22,7 @@ public:
         std::function<void(TerminalPane*, GtkOrientation)> on_split_requested;
         std::function<void(TerminalPane*)> on_close_requested;
         std::function<void(TerminalPane*)> on_zoom_requested;
+        std::function<void(int)> on_font_size_delta;
     };
 
     TerminalPane(const AppConfig& config, Callbacks callbacks);
@@ -73,6 +74,10 @@ private:
 
     GPid child_pid_ = -1;
     bool child_exited_ = false;
+    bool has_visual_state_ = false;
+    bool last_active_visual_ = false;
+    bool last_multi_visual_ = false;
+    double pinch_ref_scale_ = 1.0;
     std::string initial_working_dir_;
     Callbacks callbacks_;
     std::shared_ptr<bool> alive_ = std::make_shared<bool>(true);

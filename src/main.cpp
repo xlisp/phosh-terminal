@@ -34,7 +34,6 @@ constexpr const char* kAppCss = R"CSS(
 
 .terminal-pane {
     border: 2px solid transparent;
-    transition: border-color 120ms ease, opacity 120ms ease;
 }
 
 .terminal-pane.in-split.active-pane {
@@ -43,7 +42,15 @@ constexpr const char* kAppCss = R"CSS(
 
 .terminal-pane.in-split.inactive-pane {
     border: 2px solid #24283b;
-    opacity: 0.86;
+}
+
+.font-zoom-box {
+    margin: 4px 8px;
+}
+
+.font-zoom-value {
+    min-width: 58px;
+    font-weight: 600;
 }
 
 .terminal-scrollbar {
