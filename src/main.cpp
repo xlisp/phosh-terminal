@@ -93,6 +93,54 @@ constexpr const char* kAppCss = R"CSS(
     background-color: #7aa2f7;
     color: #16161e;
 }
+
+/* Light theme chrome overrides */
+.phosh-terminal-window.light-theme {
+    background-color: #ffffff;
+}
+
+.phosh-terminal-window.light-theme .split-container {
+    background-color: #ffffff;
+}
+
+.phosh-terminal-window.light-theme .split-paned > separator {
+    background-color: #d0d7de;
+}
+
+.phosh-terminal-window.light-theme .split-paned > separator:hover,
+.phosh-terminal-window.light-theme .split-paned > separator:active {
+    background-color: #0969da;
+}
+
+.phosh-terminal-window.light-theme .terminal-pane.in-split.active-pane {
+    border: 2px solid #0969da;
+}
+
+.phosh-terminal-window.light-theme .terminal-pane.in-split.inactive-pane {
+    border: 2px solid #d8dee4;
+}
+
+.phosh-terminal-window.light-theme .terminal-scrollbar slider {
+    background-color: alpha(#24292f, 0.28);
+}
+
+.phosh-terminal-window.light-theme .terminal-scrollbar slider:hover {
+    background-color: alpha(#24292f, 0.55);
+}
+
+.phosh-terminal-window.light-theme .search-bar-box {
+    background-color: #f0f2f5;
+}
+
+.phosh-terminal-window.light-theme .extra-keys-bar {
+    background-color: #f6f8fa;
+    border-top: 1px solid #d0d7de;
+}
+
+.phosh-terminal-window.light-theme .extra-key-btn:checked {
+    background-color: #0969da;
+    color: #ffffff;
+}
 )CSS";
 
 struct LaunchOptions {

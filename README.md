@@ -15,7 +15,7 @@
 - **自动继承工作目录 (CWD)**：新建标签或分屏自动进入当前终端所在目录。
 - **Phosh 触控扩展键栏**：可一键展开/收起底部触控快捷键栏（`Esc`, `Tab`, 粘滞 `Ctrl`/`Alt`, 方向键, `Home/End/PgUp/PgDn`, `Ctrl+C`, `Ctrl+D`, `|`, `/`, `~`, `-`），且不会抢占终端焦点或收起屏幕键盘。
 - **终端搜索**：`Ctrl+Shift+F` 在回滚缓冲中搜索文本（支持大小写敏感切换）。
-- **内置 5 套配色主题**：Tokyo Night、Catppuccin Mocha、Dracula、One Dark、Solarized Dark，配置自动保存到 `~/.config/phosh-terminal/config.ini`。
+- **内置 7 套配色主题**：Pure White (纯白)、Solarized Light、Tokyo Night、Catppuccin Mocha、Dracula、One Dark、Solarized Dark（浅色主题自动联动浅色标题栏/标签栏/分屏线），配置自动保存到 `~/.config/phosh-terminal/config.ini`。
 
 ## 快捷键一览
 

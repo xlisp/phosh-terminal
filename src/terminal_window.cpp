@@ -85,6 +85,7 @@ TerminalWindow::TerminalWindow(AdwApplication* app,
     setup_key_controller();
 
     add_tab(working_directory, custom_command);
+    apply_theme_chrome();
     set_extra_keys_visible(config_.show_extra_keys);
 }
 
@@ -1051,12 +1052,25 @@ void TerminalWindow::apply_config_to_all() {
     }
 }
 
+void TerminalWindow::apply_theme_chrome() {
+    const ColorTheme& theme = find_theme(config_.theme_id);
+    adw_style_manager_set_color_scheme(
+        adw_style_manager_get_default(),
+        theme.is_light ? ADW_COLOR_SCHEME_FORCE_LIGHT : ADW_COLOR_SCHEME_FORCE_DARK);
+    if (theme.is_light) {
+        gtk_widget_add_css_class(GTK_WIDGET(window_), "light-theme");
+    } else {
+        gtk_widget_remove_css_class(GTK_WIDGET(window_), "light-theme");
+    }
+}
+
 void TerminalWindow::set_theme(const std::string& theme_id) {
     config_.theme_id = theme_id;
     config_.save();
     if (theme_action_) {
         g_simple_action_set_state(theme_action_, g_variant_new_string(theme_id.c_str()));
     }
+    apply_theme_chrome();
     apply_config_to_all();
 }
 

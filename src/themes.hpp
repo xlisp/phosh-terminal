@@ -9,6 +9,7 @@ namespace phoshterm {
 struct ColorTheme {
     std::string id;
     std::string name;
+    bool is_light;
     std::string background;
     std::string foreground;
     std::string cursor;
@@ -19,8 +20,39 @@ struct ColorTheme {
 inline const std::vector<ColorTheme>& get_builtin_themes() {
     static const std::vector<ColorTheme> themes = {
         {
+            "white",
+            "Pure White (纯白)",
+            true,
+            "#ffffff",
+            "#1f2328",
+            "#0969da",
+            "#0969da",
+            {
+                "#24292f", "#cf222e", "#116329", "#9a6700",
+                "#0969da", "#8250df", "#1b7c83", "#6e7781",
+                "#57606a", "#a40e26", "#1a7f37", "#7d4e00",
+                "#218bff", "#a475f9", "#3192aa", "#8c959f"
+            }
+        },
+        {
+            "solarized-light",
+            "Solarized Light",
+            true,
+            "#fdf6e3",
+            "#586e75",
+            "#586e75",
+            "#268bd2",
+            {
+                "#073642", "#dc322f", "#859900", "#b58900",
+                "#268bd2", "#d33682", "#2aa198", "#eee8d5",
+                "#002b36", "#cb4b16", "#586e75", "#657b83",
+                "#839496", "#6c71c4", "#93a1a1", "#fdf6e3"
+            }
+        },
+        {
             "tokyo-night",
             "Tokyo Night",
+            false,
             "#1a1b26",
             "#c0caf5",
             "#c0caf5",
@@ -35,6 +67,7 @@ inline const std::vector<ColorTheme>& get_builtin_themes() {
         {
             "catppuccin-mocha",
             "Catppuccin Mocha",
+            false,
             "#1e1e2e",
             "#cdd6f4",
             "#f5e0dc",
@@ -49,6 +82,7 @@ inline const std::vector<ColorTheme>& get_builtin_themes() {
         {
             "dracula",
             "Dracula",
+            false,
             "#282a36",
             "#f8f8f2",
             "#f8f8f2",
@@ -63,6 +97,7 @@ inline const std::vector<ColorTheme>& get_builtin_themes() {
         {
             "one-dark",
             "One Dark",
+            false,
             "#282c34",
             "#abb2bf",
             "#528bff",
@@ -77,6 +112,7 @@ inline const std::vector<ColorTheme>& get_builtin_themes() {
         {
             "solarized-dark",
             "Solarized Dark",
+            false,
             "#002b36",
             "#839496",
             "#93a1a1",

@@ -438,6 +438,7 @@ void TerminalPane::apply_theme(const ColorTheme& theme) {
 
     vte_terminal_set_colors(vte_, &fg, &bg, palette.data(), palette.size());
     vte_terminal_set_color_cursor(vte_, &cursor);
+    vte_terminal_set_color_cursor_foreground(vte_, &bg);
 }
 
 void TerminalPane::set_font(const std::string& family, int size) {

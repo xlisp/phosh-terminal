@@ -59,6 +59,7 @@ private:
     void set_extra_keys_visible(bool visible);
     void clear_sticky_modifiers();
     void apply_config_to_all();
+    void apply_theme_chrome();
     void set_theme(const std::string& theme_id);
     void change_font_size(int delta);
     void reset_font_size();
