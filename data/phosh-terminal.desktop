@@ -1,0 +1,13 @@
+[Desktop Entry]
+Name=Phosh Terminal
+Name[zh_CN]=Phosh 终端
+Comment=iTerm2-style tabbed and split-screen terminal for Phosh & Ubuntu
+Comment[zh_CN]=支持多标签与上下/左右分屏的终端 (适配 Phosh)
+Exec=phosh-terminal
+Icon=phosh-terminal
+Terminal=false
+Type=Application
+Categories=System;TerminalEmulator;
+Keywords=terminal;shell;console;split;tab;iterm;
+StartupNotify=true
+X-Purism-FormFactor=Workstation;Mobile;

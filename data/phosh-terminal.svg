@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#24283b"/>
+      <stop offset="100%" stop-color="#16161e"/>
+    </linearGradient>
+  </defs>
+  <rect x="8" y="8" width="112" height="112" rx="22" fill="url(#bg)" stroke="#7aa2f7" stroke-width="4"/>
+  <!-- Tab bar strip -->
+  <rect x="10" y="10" width="108" height="22" rx="18" fill="#1f2335"/>
+  <rect x="18" y="16" width="32" height="10" rx="4" fill="#7aa2f7"/>
+  <rect x="56" y="16" width="26" height="10" rx="4" fill="#414868"/>
+  <!-- Top pane prompt -->
+  <path d="M26 48 L40 56 L26 64" fill="none" stroke="#9ece6a" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+  <line x1="48" y1="64" x2="70" y2="64" stroke="#c0caf5" stroke-width="5" stroke-linecap="round"/>
+  <!-- Split divider -->
+  <line x1="16" y1="76" x2="112" y2="76" stroke="#7aa2f7" stroke-width="3"/>
+  <!-- Bottom pane prompt -->
+  <path d="M26 90 L40 98 L26 106" fill="none" stroke="#bb9af7" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+  <line x1="48" y1="106" x2="64" y2="106" stroke="#7dcfff" stroke-width="5" stroke-linecap="round"/>
+</svg>

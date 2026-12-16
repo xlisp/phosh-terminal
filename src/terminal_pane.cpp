@@ -533,14 +533,12 @@ std::string TerminalPane::current_working_directory() const {
         if (!child_cwd.empty()) return child_cwd;
 
         // 3. Fallback to OSC 7 termprop URI
-        if (const char* uri = vte_terminal_get_termprop_string(
-                vte_, VTE_TERMPROP_CURRENT_DIRECTORY_URI, nullptr)) {
-            char* path = g_filename_from_uri(uri, nullptr, nullptr);
-            if (path) {
-                std::string result(path);
-                g_free(path);
-                if (!result.empty()) return result;
-            }
+        if (GUri* uri = vte_terminal_ref_termprop_uri(
+                vte_, VTE_TERMPROP_CURRENT_DIRECTORY_URI)) {
+            const char* path = g_uri_get_path(uri);
+            std::string result = (path && path[0] != '\0') ? path : "";
+            g_uri_unref(uri);
+            if (!result.empty()) return result;
         }
     }
 
